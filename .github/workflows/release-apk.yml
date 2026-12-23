@@ -22,40 +22,53 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Prepare Android SDK licenses
+      - name: Prepare Android SDK & licenses
         shell: bash
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          if [ -x "$SDKMANAGER" ]; then
+
+          # Pre-populate standard Android SDK licenses so Gradle can auto-download any missing SDK
+          mkdir -p "$SDK_ROOT/licenses"
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\nd56f5187479451eabf01fb78af6dfcb131a6481e\n8933bad161af4178b1185d1a37fbf41ea5269c55\n" > "$SDK_ROOT/licenses/android-sdk-license"
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n" > "$SDK_ROOT/licenses/android-sdk-preview-license"
+
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+          if [ -n "$SDKMANAGER" ]; then
+            chmod +x "$SDKMANAGER" || true
             set +o pipefail
             yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-          else
-            echo "Warning: sdkmanager not found at $SDKMANAGER"
-            ls -la "$SDK_ROOT" || true
+            "$SDKMANAGER" --install "platform-tools" "platforms;android-37" "build-tools;36.0.0" > /dev/null 2>&1 || true
           fi
+          echo "Installed SDK platforms:"
+          ls "$SDK_ROOT/platforms" 2>/dev/null || echo "none"
 
       - name: Prepare debug keystore
         shell: bash
         run: |
           if [ ! -f debug.keystore ]; then
             if [ -s debug.keystore.base64 ]; then
-              tr -d '\r\n' < debug.keystore.base64 | base64 -d > debug.keystore
-              echo "Decoded debug.keystore from debug.keystore.base64"
-            else
-              keytool -genkeypair -v \
-                -keystore debug.keystore \
-                -storepass android \
-                -alias androiddebugkey \
-                -keypass android \
-                -keyalg RSA \
-                -keysize 2048 \
-                -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
-              echo "Generated fresh debug.keystore"
+              tr -d ' \t\r\n' < debug.keystore.base64 | base64 -d > debug.keystore || rm -f debug.keystore
+              if [ -f debug.keystore ] && keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey > /dev/null 2>&1; then
+                echo "Decoded and verified debug.keystore from debug.keystore.base64"
+              else
+                echo "debug.keystore.base64 invalid or mismatched; generating fresh debug.keystore"
+                rm -f debug.keystore
+              fi
             fi
+          fi
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            echo "Generated fresh debug.keystore"
           fi
 
       - name: Set up Gradle
@@ -66,12 +79,30 @@ jobs:
       - name: Build Debug APK
         shell: bash
         run: |
+          set +e
           if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
             chmod +x gradlew
-            ./gradlew :app:assembleDebug --no-daemon --stacktrace
+            ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache 2>&1 | tee build.log
           else
             echo "Wrapper jar missing; using pre-installed Gradle 9.3.1"
-            gradle :app:assembleDebug --no-daemon --stacktrace
+            gradle :app:assembleDebug --no-daemon --no-configuration-cache 2>&1 | tee build.log
+          fi
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" -ne 0 ]; then
+            ERR_TEXT="$(grep -A 20 -E 'FAILURE:|What went wrong:|e: file:|Execution failed' build.log | head -n 50 || true)"
+            if [ -z "$ERR_TEXT" ]; then
+              ERR_TEXT="$(tail -n 45 build.log)"
+            fi
+            {
+              echo "### Gradle Build Error Summary"
+              echo '```'
+              printf "%s\n" "$ERR_TEXT"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo ""
+            echo "===== EXACT ERROR SUMMARY ====="
+            printf "%s\n" "$ERR_TEXT"
+            exit "$RC"
           fi
 
       - name: Upload APK artifact
