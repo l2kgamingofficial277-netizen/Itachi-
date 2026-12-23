@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile preferences synced per authenticated Google user.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "description": "Display name (1-80 chars)." },
+        "preferredLanguage": { "type": "string", "enum": ["bn", "en", "hi"] },
+        "cloudSyncEnabled": { "type": "boolean" },
+        "dailyRequestLimit": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["displayName", "preferredLanguage", "cloudSyncEnabled", "dailyRequestLimit", "createdAt", "updatedAt"]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Persistent personal memory entry (no credentials allowed).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string", "enum": ["PREFERENCE", "SUMMARY", "PROJECT", "DECISION", "RESEARCH", "NOTE", "COMMITMENT", "ROUTINE"] },
+        "tags": { "type": "array" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "category", "tags", "pinned", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "CORTEX conversation message.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "MODEL", "SYSTEM"] },
+        "text": { "type": "string" },
+        "path": { "type": "string", "enum": ["FAST", "DEEP"] },
+        "agentId": { "type": "string" },
+        "modelUsed": { "type": "string" },
+        "language": { "type": "string", "enum": ["bn", "en", "hi"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "role", "text", "path", "agentId", "modelUsed", "language", "createdAt", "updatedAt"]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "DISCIPLINE task, reminder, or routine.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "details": { "type": "string" },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "COMPLETED", "PAUSED", "MISSED"] },
+        "category": { "type": "string", "enum": ["TASK", "REMINDER", "ROUTINE", "FOCUS", "OVERNIGHT"] },
+        "repeatRule": { "type": "string" },
+        "dueEpochMs": { "type": "integer" },
+        "overnightAllowed": { "type": "boolean" },
+        "lastResult": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "details", "priority", "status", "category", "repeatRule", "dueEpochMs", "overnightAllowed", "lastResult", "createdAt", "updatedAt"]
+    },
+    "WorkflowItem": {
+      "title": "WorkflowItem",
+      "description": "Reusable multi-step workflow or overnight session report.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "trigger": { "type": "string" },
+        "steps": { "type": "array" },
+        "requiredPermissions": { "type": "array" },
+        "requiresApproval": { "type": "boolean" },
+        "paused": { "type": "boolean" },
+        "kind": { "type": "string", "enum": ["WORKFLOW", "SKILL", "OVERNIGHT_REPORT"] },
+        "lastResult": { "type": "string" },
+        "attemptedCount": { "type": "integer" },
+        "completedCount": { "type": "integer" },
+        "pendingApprovals": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "trigger", "steps", "requiredPermissions", "requiresApproval", "paused", "kind", "lastResult", "attemptedCount", "completedCount", "pendingApprovals", "createdAt", "updatedAt"]
+    },
+    "StudioItem": {
+      "title": "StudioItem",
+      "description": "Research report, Creator content card, or Developer project note.",
+      "type": "object",
+      "properties": {
+        "domain": { "type": "string", "enum": ["RESEARCH", "CREATOR", "DEVELOPER"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "status": { "type": "string", "enum": ["IDEA", "DRAFT", "REVIEW", "READY", "ARCHIVED"] },
+        "verifiedFacts": { "type": "string" },
+        "estimates": { "type": "string" },
+        "hypotheses": { "type": "string" },
+        "missingInfo": { "type": "string" },
+        "checklist": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["domain", "title", "body", "status", "verifiedFacts", "estimates", "hypotheses", "missingInfo", "checklist", "createdAt", "updatedAt"]
+    },
+    "ProviderConfig": {
+      "title": "ProviderConfig",
+      "description": "NEXUS provider or MCP endpoint metadata (no secrets stored in Firestore).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["GEMINI_AI_LOGIC", "OPENAI_COMPAT", "ANTHROPIC_COMPAT", "OPENROUTER", "LOCAL_OLLAMA", "MCP_SERVER"] },
+        "baseUrl": { "type": "string" },
+        "modelName": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "priority": { "type": "integer" },
+        "lastLatencyMs": { "type": "integer" },
+        "lastStatus": { "type": "string" },
+        "requiresPaidWarning": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "kind", "baseUrl", "modelName", "enabled", "priority", "lastLatencyMs", "lastStatus", "requiresPaidWarning", "createdAt", "updatedAt"]
+    },
+    "AuditEntry": {
+      "title": "AuditEntry",
+      "description": "GUARDIAN action approval and telemetry log entry.",
+      "type": "object",
+      "properties": {
+        "module": { "type": "string" },
+        "action": { "type": "string" },
+        "riskLevel": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "status": { "type": "string", "enum": ["PREVIEW", "PENDING_APPROVAL", "APPROVED", "DENIED", "EXECUTED", "STOPPED", "FAILED"] },
+        "reason": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["module", "action", "riskLevel", "status", "reason", "verified", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Per-user private preferences."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "MemoryItem" },
+      "description": "User persistent memories."
+    },
+    "/users/{userId}/chats/{messageId}": {
+      "schema": { "$ref": "ChatMessage" },
+      "description": "User chat conversation messages."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "TaskItem" },
+      "description": "User tasks, reminders, routines, and focus items."
+    },
+    "/users/{userId}/workflows/{workflowId}": {
+      "schema": { "$ref": "WorkflowItem" },
+      "description": "User reusable workflows, skills, and overnight reports."
+    },
+    "/users/{userId}/studio/{itemId}": {
+      "schema": { "$ref": "StudioItem" },
+      "description": "User research notes, creator drafts, and developer workspace items."
+    },
+    "/users/{userId}/providers/{providerId}": {
+      "schema": { "$ref": "ProviderConfig" },
+      "description": "User NEXUS AI provider and MCP metadata (no API keys)."
+    },
+    "/users/{userId}/audit/{logId}": {
+      "schema": { "$ref": "AuditEntry" },
+      "description": "User GUARDIAN security audit log."
+    }
+  }
+}

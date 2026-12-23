@@ -1,0 +1,6 @@
+{
+  "name": "Itachi",
+  "description": "Autonomous personal intelligence system for Android with voice, vision, persistent memory, automation, research, creator tools, and Guardian security.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

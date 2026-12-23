@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Itachi</string>
+    <string name="accessibility_service_label">Itachi Control Assistant</string>
+    <string name="accessibility_service_description">User-authorized screen element inspection, guided highlights, and explicitly approved navigation/action steps inside Project Itachi Mobile. Never acts silently or captures protected screens.</string>
+    <string name="avie_notification_channel">Itachi AVIE Companion</string>
+    <string name="avie_notification_title">AVIE Floating Assistant Active</string>
+    <string name="avie_notification_text">Tap to return to Itachi or close the floating overlay.</string>
+    <string name="vision_notification_channel">Itachi Screen Vision</string>
+    <string name="vision_notification_title">Screen Vision Consent Active</string>
+    <string name="vision_notification_text">Ready for user-triggered screen capture. Tap Stop to end session.</string>
+</resources>
